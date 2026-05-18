@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aterym Alta Gracia · Performance YouTube · 2da Jornada Nacional de Calidad en Diálisis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-soft: #141414;
+    --bg-card: #181818;
+    --ink: #f5f1e8;
+    --ink-soft: #a8a39a;
+    --ink-mute: #6b6760;
+    --line: #2a2824;
+    --accent: #d4a017;
+    --accent-soft: #8a6b10;
+    --aterym: #00a8e1;
+    --green: #6ba368;
+    --red: #c85a4a;
+  }
+  html, body { background: var(--bg); color: var(--ink); }
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    background-image:
+      radial-gradient(ellipse 800px 400px at 80% -10%, rgba(212,160,23,0.08), transparent 60%),
+      radial-gradient(ellipse 600px 300px at 0% 50%, rgba(0,168,225,0.04), transparent 60%);
+    background-attachment: fixed;
+  }
+  .font-display { font-family: 'Fraunces', serif; font-optical-sizing: auto; }
+  .font-mono { font-family: 'IBM Plex Mono', monospace; }
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .kpi-mega {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-variation-settings: "opsz" 144;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+  }
+  .kpi-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+  .accent-line {
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-glow::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.6;
+  }
+  .tab-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.85rem 1.25rem;
+    color: var(--ink-mute);
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--ink-soft); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-content { display: none; animation: fadeIn 0.5s ease; }
+  .tab-content.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: reveal 0.8s ease forwards;
+  }
+  @keyframes reveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal:nth-child(1) { animation-delay: 0.05s; }
+  .reveal:nth-child(2) { animation-delay: 0.15s; }
+  .reveal:nth-child(3) { animation-delay: 0.25s; }
+  .reveal:nth-child(4) { animation-delay: 0.35s; }
+  .reveal:nth-child(5) { animation-delay: 0.45s; }
+  .reveal:nth-child(6) { animation-delay: 0.55s; }
+  .reveal:nth-child(7) { animation-delay: 0.65s; }
+  .badge-up {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--green);
+    background: rgba(107,163,104,0.1);
+    padding: 2px 8px;
+    border-radius: 2px;
+    border: 1px solid rgba(107,163,104,0.25);
+  }
+  .badge-warn {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: rgba(212,160,23,0.08);
+    padding: 2px 8px;
+    border-radius: 2px;
+    border: 1px solid rgba(212,160,23,0.25);
+  }
+  .pill {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    color: var(--ink-soft);
+  }
+  .divider-vert {
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--line) 20%, var(--line) 80%, transparent);
+  }
+  .chart-container { position: relative; }
+  .stat-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .stat-row:last-child { border-bottom: 0; }
+  .number-tabular { font-variant-numeric: tabular-nums; }
+  .marquee-text {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--ink-mute);
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-soft); }
+</style>
+</head>
+<body class="min-h-screen">
+<div class="grain"></div>
+
+<!-- ============ HEADER ============ -->
+<header class="relative z-10 border-b border-[color:var(--line)]">
+  <div class="max-w-[1400px] mx-auto px-6 md:px-12 py-6 flex items-center justify-between flex-wrap gap-4">
+    <div class="flex items-center gap-4">
+      <div class="w-10 h-10 rounded-full border border-[color:var(--accent)] flex items-center justify-center">
+        <span class="font-display font-bold text-[color:var(--accent)]">A</span>
+      </div>
+      <div>
+        <div class="kpi-label">Aterym Alta Gracia · YouTube Analytics</div>
+        <div class="font-display text-sm text-[color:var(--ink-soft)]">Informe de Desempeño Digital</div>
+      </div>
+    </div>
+    <div class="text-right">
+      <div class="kpi-label">Período</div>
+      <div class="font-mono text-sm text-[color:var(--ink)]">10 — 16 MAY 2026</div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="relative z-10 max-w-[1400px] mx-auto px-6 md:px-12 pt-16 pb-20">
+  <div class="reveal">
+    <span class="pill">Informe Ejecutivo · Dirección</span>
+  </div>
+  <h1 class="reveal font-display text-5xl md:text-7xl lg:text-8xl font-light mt-8 leading-[0.95] tracking-tight max-w-5xl">
+    Una semana que <em class="text-[color:var(--accent)] font-normal">redefinió</em> la presencia digital de Aterym.
+  </h1>
+  <p class="reveal mt-8 max-w-2xl text-lg text-[color:var(--ink-soft)] font-light leading-relaxed">
+    La cobertura en vivo de la <span class="text-[color:var(--ink)]">2da Jornada Nacional de Calidad en Diálisis</span> generó un salto sin precedentes en el canal de YouTube. Crecimientos de tres y cuatro dígitos en vistas, tiempo de reproducción y suscriptores en apenas siete días.
+  </p>
+  <div class="reveal accent-line mt-12 w-32"></div>
+</section>
+
+<!-- ============ KPIs PRINCIPALES ============ -->
+<section class="relative z-10 max-w-[1400px] mx-auto px-6 md:px-12 pb-24">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px bg-[color:var(--line)] border border-[color:var(--line)]">
+    <div class="bg-[color:var(--bg)] p-8 reveal">
+      <div class="kpi-label mb-6">Vistas totales</div>
+      <div class="kpi-mega text-[5rem] md:text-[6rem]">3.5<span class="text-[color:var(--accent)]">K</span></div>
+      <div class="mt-4 flex items-center gap-3">
+        <span class="badge-up">↑ +179%</span>
+        <span class="text-xs text-[color:var(--ink-mute)] font-mono">vs 7 días previos</span>
+      </div>
+    </div>
+    <div class="bg-[color:var(--bg)] p-8 reveal">
+      <div class="kpi-label mb-6">Horas reproducidas</div>
+      <div class="kpi-mega text-[5rem] md:text-[6rem]">249<span class="text-[color:var(--accent)]">.4</span></div>
+      <div class="mt-4 flex items-center gap-3">
+        <span class="badge-up">↑ +999%</span>
+        <span class="text-xs text-[color:var(--ink-mute)] font-mono">crecimiento extremo</span>
+      </div>
+    </div>
+    <div class="bg-[color:var(--bg)] p-8 reveal">
+      <div class="kpi-label mb-6">Nuevos suscriptores</div>
+      <div class="kpi-mega text-[5rem] md:text-[6rem]">+36</div>
+      <div class="mt-4 flex items-center gap-3">
+        <span class="badge-up">↑ +999%</span>
+        <span class="text-xs text-[color:var(--ink-mute)] font-mono">comunidad activa</span>
+      </div>
+    </div>
+    <div class="bg-[color:var(--bg)] p-8 reveal">
+      <div class="kpi-label mb-6">Impresiones</div>
+      <div class="kpi-mega text-[5rem] md:text-[6rem]">12<span class="text-[color:var(--accent)]">.1K</span></div>
+      <div class="mt-4 flex items-center gap-3">
+        <span class="badge-warn">CTR 4.1%</span>
+        <span class="text-xs text-[color:var(--ink-mute)] font-mono">sobre el promedio</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- segunda fila de KPIs secundarios -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8">
+    <div class="reveal">
+      <div class="kpi-label">Usuarios nuevos</div>
+      <div class="font-display text-3xl mt-2 number-tabular">823</div>
+      <div class="text-xs text-[color:var(--ink-mute)] mt-1">776 vía Shorts · 47 vía videos</div>
+    </div>
+    <div class="reveal">
+      <div class="kpi-label">Público mensual</div>
+      <div class="font-display text-3xl mt-2 number-tabular">3.0K</div>
+      <div class="text-xs text-[color:var(--ink-mute)] mt-1">alcance acumulado</div>
+    </div>
+    <div class="reveal">
+      <div class="kpi-label">Tiempo real (48hs)</div>
+      <div class="font-display text-3xl mt-2 number-tabular">685</div>
+      <div class="text-xs text-[color:var(--ink-mute)] mt-1">vistas activas</div>
+    </div>
+    <div class="reveal">
+      <div class="kpi-label">Duración prom. vistas</div>
+      <div class="font-display text-3xl mt-2 number-tabular">12:37</div>
+      <div class="text-xs text-[color:var(--ink-mute)] mt-1">desde impresiones</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CURVA DE LA SEMANA ============ -->
+<section class="relative z-10 max-w-[1400px] mx-auto px-6 md:px-12 pb-24">
+  <div class="flex items-end justify-between flex-wrap gap-4 mb-8">
+    <div>
+      <span class="pill">01 · Evolución</span>
+      <h2 class="font-display text-4xl md:text-5xl mt-4 font-light">La curva de la jornada</h2>
+      <p class="text-[color:var(--ink-soft)] mt-2 max-w-xl">El pico del 13 de mayo coincide con la salida del Short anuncio. El 15 y 16, transmisiones en vivo.</p>
+    </div>
+    <div class="text-right">
+      <div class="kpi-label">Pico máximo</div>
+      <div class="font-display text-2xl text-[color:var(--accent)]">1.800 vistas/día</div>
+    </div>
+  </div>
+  <div class="card card-glow p-8">
+    <div class="chart-container" style="height: 360px;"><canvas id="weekChart"></canvas></div>
+  </div>
+</section>
+
+<!-- ============ TOP CONTENIDO ============ -->
+<section class="relative z-10 max-w-[1400px] mx-auto px-6 md:px-12 pb-24">
+  <div class="mb-8">
+    <span class="pill">02 · Ranking</span>
+    <h2 class="font-display text-4xl md:text-5xl mt-4 font-light">Top 6 contenidos de la semana</h2>
+  </div>
+  <div class="card p-2">
+    <div class="grid grid-cols-12 gap-4 px-6 py-4 kpi-label border-b border-[color:var(--line)]">
+      <div class="col-span-1">#</div>
+      <div class="col-span-5">Contenido</div>
+      <div class="col-span-2 text-right">Vistas</div>
+      <div class="col-span-2 text-right">Tiempo (h)</div>
+      <div class="col-span-2 text-right">Impresiones</div>
+    </div>
+    <!-- rows -->
+    <div class="grid grid-cols-12 gap-4 px-6 py-5 items-center hover:bg-[color:var(--bg-soft)] transition border-b border-[color:var(--line)]">
+      <div class="col-span-1 font-display text-3xl text-[color:var(--accent)]">01</div>
+      <div class="col-span-5">
+        <div class="text-[color:var(--ink)]">2° Jornada Nacional de Calidad en Diálisis</div>
+        <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-1">SHORT · 0:27 · 13 MAY</div>
+      </div>
+      <div class="col-span-2 text-right font-display text-2xl number-tabular">632</div>
+      <div class="col-span-2 text-right text-[color:var(--ink-soft)] font-mono">0.8</div>
+      <div class="col-span-2 text-right text-[color:var(--ink-soft)] font-mono">60</div>
+    </div>
+    <div class="grid grid-cols-12 gap-4 px-6 py-5 items-center hover:bg-[color:var(--bg-soft)] transition border-b border-[color:var(--line)]">
+      <div class="col-span-1 font-display text-3xl text-[color:var(--accent)]">02</div>
+      <div class="col-span-5">
+        <div class="text-[color:var(--ink)]">15 Y 16 DE MAYO: Segunda Jornada Nacional</div>
+        <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-1">SHORT · 0:33 · 13 MAY</div>
+      </div>
+      <div class="col-span-2 text-right font-display text-2xl number-tabular">607</div>
+      <div class="col-span-2 text-right text-[color:var(--ink-soft)] font-mono">0.9</div>
+      <div class="col-span-2 text-right text-[color:var(--ink-soft)] font-mono">68</div>
+    </div>
+    <div class="grid grid-cols-12 gap-4 px-6 py-5 items-center hover:bg-[color:var(--bg-soft)] transition border-b border-[color:var(--line)]">
+      <div class="col-span-1 font-display text-3xl text-[color:var(--accent)]">03</div>
+      <div class="col-span-5">
+        <div class="text-[color:var(--ink)]">¿Qué es la diálisis peritoneal?</div>
+        <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-1">SHORT · 1:20 · 15 AGO 2025</div>
+      </div>
+      <div class="col-span-2 text-right font-display text-2xl number-tabular">584</div>
+      <div class="col-span-2 text-right text-[color:var(--ink-soft)] font-mono">4.9</div>
+      <div class="col-span-2 text-right text-[color:var(--ink-soft)] font-mono">3.475</div>
+    </div>
+    <div class="grid grid-cols-12 gap-4 px-6 py-5 items-center hover:bg-[color:var(--bg-soft)] transition border-b border-[color:var(--line)]">
+      <div class="col-span-1 font-display text-3xl text-[color:var(--accent)]">04</div>
+      <div class="col-span-5">
+        <div class="text-[color:var(--ink)]">DÍA 1 · BLOQUES 2, 3 y 4 · Jornada</div>
+        <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-1">VIVO · 9:29:14 · 15 MAY</div>
+      </div>
+      <div class="col-span-2 text-right font-display text-2xl number-tabular">320</div>
+      <div class="col-span-2 text-right text-[color:var(--accent)] font-mono">98.4</div>
+      <div class="col-span-2 text-right text-[color:var(--ink-soft)] font-mono">1.555</div>
+    </div>
+    <div class="grid grid-cols-12 gap-4 px-6 py-5 items-center hover:bg-[color:var(--bg-soft)] transition border-b border-[color:var(--line)]">
+      <div class="col-span-1 font-display text-3xl text-[color:var(--accent)]">05</div>
+      <div class="col-span-5">
+        <div class="text-[color:var(--ink)]">DÍA 1 · BLOQUE 1 · Jornada</div>
+        <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-1">VIVO · 2:16:11 · 15 MAY</div>
+      </div>
+      <div class="col-span-2 text-right font-display text-2xl number-tabular">292</div>
+      <div class="col-span-2 text-right text-[color:var(--accent)] font-mono">68.4</div>
+      <div class="col-span-2 text-right text-[color:var(--ink-soft)] font-mono">470</div>
+    </div>
+    <div class="grid grid-cols-12 gap-4 px-6 py-5 items-center hover:bg-[color:var(--bg-soft)] transition">
+      <div class="col-span-1 font-display text-3xl text-[color:var(--accent)]">06</div>
+      <div class="col-span-5">
+        <div class="text-[color:var(--ink)]">Historias de Pacientes: "Hoy con la diálisis vivo..."</div>
+        <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-1">SHORT · 1:11 · 27 OCT 2025</div>
+      </div>
+      <div class="col-span-2 text-right font-display text-2xl number-tabular">214</div>
+      <div class="col-span-2 text-right text-[color:var(--ink-soft)] font-mono">3.3</div>
+      <div class="col-span-2 text-right text-[color:var(--ink-soft)] font-mono">597</div>
+    </div>
+  </div>
+  <p class="marquee-text text-sm mt-6 max-w-3xl">
+    Lectura clave: los <em>Shorts</em> capturan masivamente vistas en pocos segundos, pero las <em>transmisiones en vivo</em> son las que aportan tiempo real de consumo. Cuatro de los seis videos top son piezas de la Jornada producidas y publicadas esta semana.
+  </p>
+</section>
+
+<!-- ============ TRÁFICO Y AUDIENCIA ============ -->
+<section class="relative z-10 max-w-[1400px] mx-auto px-6 md:px-12 pb-24">
+  <div class="mb-8">
+    <span class="pill">03 · Audiencia & Tráfico</span>
+    <h2 class="font-display text-4xl md:text-5xl mt-4 font-light">Quiénes nos miran, desde dónde</h2>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Fuentes de tráfico -->
+    <div class="card card-glow p-6">
+      <div class="kpi-label mb-4">Fuentes de tráfico</div>
+      <div class="chart-container" style="height: 220px;"><canvas id="trafficChart"></canvas></div>
+      <div class="mt-6 space-y-2">
+        <div class="stat-row"><span class="text-sm">Feed de Shorts</span><span class="font-mono text-sm text-[color:var(--accent)]">40.3%</span></div>
+        <div class="stat-row"><span class="text-sm">Búsqueda YouTube</span><span class="font-mono text-sm">34.0%</span></div>
+        <div class="stat-row"><span class="text-sm">Externas</span><span class="font-mono text-sm">11.8%</span></div>
+        <div class="stat-row"><span class="text-sm">Canales / Otras</span><span class="font-mono text-sm">13.9%</span></div>
+      </div>
+    </div>
+    <!-- Dispositivos -->
+    <div class="card card-glow p-6">
+      <div class="kpi-label mb-4">Tipo de dispositivo</div>
+      <div class="chart-container" style="height: 220px;"><canvas id="deviceChart"></canvas></div>
+      <div class="mt-6 space-y-2">
+        <div class="stat-row"><span class="text-sm">Teléfono celular</span><span class="font-mono text-sm text-[color:var(--accent)]">57.1%</span></div>
+        <div class="stat-row"><span class="text-sm">Computadora</span><span class="font-mono text-sm">30.8%</span></div>
+        <div class="stat-row"><span class="text-sm">Smart TV</span><span class="font-mono text-sm">12.0%</span></div>
+        <div class="stat-row"><span class="text-sm">Tablet</span><span class="font-mono text-sm">0.1%</span></div>
+      </div>
+    </div>
+    <!-- Demografía -->
+    <div class="card card-glow p-6">
+      <div class="kpi-label mb-4">Edad & Género</div>
+      <div class="chart-container" style="height: 220px;"><canvas id="ageChart"></canvas></div>
+      <div class="mt-6 space-y-2">
+        <div class="stat-row"><span class="text-sm">Femenino</span><span class="font-mono text-sm text-[color:var(--accent)]">61.8%</span></div>
+        <div class="stat-row"><span class="text-sm">Masculino</span><span class="font-mono text-sm">38.2%</span></div>
+        <div class="stat-row"><span class="text-sm">+65 años (top)</span><span class="font-mono text-sm">32.6%</span></div>
+        <div class="stat-row"><span class="text-sm">35-44 años</span><span class="font-mono text-sm">23.1%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp/Instagram -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+    <div class="card p-6">
+      <div class="kpi-label mb-4">Sitios externos · de dónde llegan</div>
+      <div class="space-y-3">
+        <div class="flex items-center gap-4">
+          <span class="font-mono text-xs w-32 text-[color:var(--ink-soft)]">WhatsApp</span>
+          <div class="flex-1 h-2 bg-[color:var(--bg-soft)] rounded-sm overflow-hidden">
+            <div class="h-full bg-[color:var(--accent)]" style="width: 58.2%"></div>
+          </div>
+          <span class="font-mono text-sm w-14 text-right text-[color:var(--accent)]">58.2%</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="font-mono text-xs w-32 text-[color:var(--ink-soft)]">Instagram</span>
+          <div class="flex-1 h-2 bg-[color:var(--bg-soft)] rounded-sm overflow-hidden">
+            <div class="h-full bg-[color:var(--aterym)]" style="width: 16.3%"></div>
+          </div>
+          <span class="font-mono text-sm w-14 text-right">16.3%</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="font-mono text-xs w-32 text-[color:var(--ink-soft)]">whatsapp.com</span>
+          <div class="flex-1 h-2 bg-[color:var(--bg-soft)] rounded-sm overflow-hidden">
+            <div class="h-full bg-[color:var(--ink-soft)]" style="width: 5.9%"></div>
+          </div>
+          <span class="font-mono text-sm w-14 text-right">5.9%</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="font-mono text-xs w-32 text-[color:var(--ink-soft)]">WA Business</span>
+          <div class="flex-1 h-2 bg-[color:var(--bg-soft)] rounded-sm overflow-hidden">
+            <div class="h-full bg-[color:var(--ink-soft)]" style="width: 2.6%"></div>
+          </div>
+          <span class="font-mono text-sm w-14 text-right">2.6%</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="font-mono text-xs w-32 text-[color:var(--ink-soft)]">Google Search</span>
+          <div class="flex-1 h-2 bg-[color:var(--bg-soft)] rounded-sm overflow-hidden">
+            <div class="h-full bg-[color:var(--ink-soft)]" style="width: 2.0%"></div>
+          </div>
+          <span class="font-mono text-sm w-14 text-right">2.0%</span>
+        </div>
+      </div>
+      <p class="marquee-text text-xs mt-6">El boca a boca digital interno —WhatsApp + Instagram— concentra el 74% del tráfico externo.</p>
+    </div>
+    <div class="card p-6">
+      <div class="kpi-label mb-4">Ubicaciones & embudo de descubrimiento</div>
+      <div class="grid grid-cols-2 gap-6 mt-4">
+        <div>
+          <div class="text-xs text-[color:var(--ink-mute)] uppercase tracking-widest">Argentina</div>
+          <div class="font-display text-5xl text-[color:var(--accent)] mt-2">57.2<span class="text-2xl">%</span></div>
+          <div class="text-xs text-[color:var(--ink-mute)] mt-2">de las vistas totales</div>
+        </div>
+        <div>
+          <div class="text-xs text-[color:var(--ink-mute)] uppercase tracking-widest">CTR Impresiones</div>
+          <div class="font-display text-5xl mt-2">4.1<span class="text-2xl">%</span></div>
+          <div class="text-xs text-[color:var(--ink-mute)] mt-2">sobre el promedio sectorial</div>
+        </div>
+      </div>
+      <div class="mt-8 pt-6 border-t border-[color:var(--line)]">
+        <div class="kpi-label mb-3">Embudo · 7 días</div>
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between"><span class="text-[color:var(--ink-soft)]">Impresiones</span><span class="font-mono">12.087</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-soft)]">Vistas desde impresiones</span><span class="font-mono">496</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-soft)]">Horas reproducidas desde impresiones</span><span class="font-mono">104.34</span></div>
+          <div class="flex justify-between"><span class="text-[color:var(--ink-soft)]">30.8% del tráfico = recomendaciones YT</span><span class="font-mono text-[color:var(--accent)]">→</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TABS · LAS TRES TRANSMISIONES ============ -->
+<section class="relative z-10 max-w-[1400px] mx-auto px-6 md:px-12 pb-24">
+  <div class="mb-8">
+    <span class="pill">04 · Cobertura en vivo</span>
+    <h2 class="font-display text-4xl md:text-5xl mt-4 font-light">Las tres transmisiones de la Jornada</h2>
+    <p class="text-[color:var(--ink-soft)] mt-2 max-w-2xl">Análisis profundo de cada bloque emitido en vivo desde el Cine Teatro Monumental Sierras.</p>
+  </div>
+
+  <div class="card">
+    <div class="flex overflow-x-auto border-b border-[color:var(--line)]">
+      <button class="tab-btn active" data-tab="t1">Día 1 · Bloque 1</button>
+      <button class="tab-btn" data-tab="t2">Día 1 · Bloques 2, 3 y 4</button>
+      <button class="tab-btn" data-tab="t3">Día 2 · Bloques 5, 6 y 7</button>
+    </div>
+
+    <!-- TRANSMISIÓN 1 -->
+    <div id="t1" class="tab-content active p-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div>
+          <div class="kpi-label">Vistas</div>
+          <div class="kpi-mega text-6xl mt-2">148</div>
+          <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-2">desde publicación · usuarios únicos: 159</div>
+        </div>
+        <div>
+          <div class="kpi-label">Tiempo reproducido</div>
+          <div class="kpi-mega text-6xl mt-2">12.7<span class="text-2xl text-[color:var(--ink-soft)]"> h</span></div>
+          <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-2">duración prom. vistas · 14:03</div>
+        </div>
+        <div>
+          <div class="kpi-label">Concurrencia máxima</div>
+          <div class="kpi-mega text-6xl mt-2 text-[color:var(--accent)]">32</div>
+          <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-2">prom. 21 usuarios en vivo</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-10">
+        <div>
+          <div class="kpi-label mb-3">Embudo de descubrimiento</div>
+          <div class="space-y-3">
+            <div class="flex justify-between border-b border-[color:var(--line)] pb-2"><span>Impresiones</span><span class="font-mono">470</span></div>
+            <div class="flex justify-between border-b border-[color:var(--line)] pb-2"><span>Tasa de clics</span><span class="font-mono text-[color:var(--accent)]">15.5%</span></div>
+            <div class="flex justify-between border-b border-[color:var(--line)] pb-2"><span>Vistas desde impresiones</span><span class="font-mono">73</span></div>
+            <div class="flex justify-between border-b border-[color:var(--line)] pb-2"><span>Duración prom. desde impresión</span><span class="font-mono">22:45</span></div>
+            <div class="flex justify-between"><span>77% del tráfico</span><span class="font-mono text-[color:var(--accent)]">→ recomendado por YouTube</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="kpi-label mb-3">Fuentes principales</div>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3"><span class="text-sm w-40">Externas</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--accent)]" style="width: 51.5%"></div></div><span class="font-mono text-xs w-12 text-right">51.5%</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-40">Canales de usuario</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--aterym)]" style="width: 14.5%"></div></div><span class="font-mono text-xs w-12 text-right">14.5%</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-40">Directa</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--ink-soft)]" style="width: 13.1%"></div></div><span class="font-mono text-xs w-12 text-right">13.1%</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-40">Videos sugeridos</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--ink-soft)]" style="width: 7.4%"></div></div><span class="font-mono text-xs w-12 text-right">7.4%</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-40">Funciones de exploración</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--ink-soft)]" style="width: 5.1%"></div></div><span class="font-mono text-xs w-12 text-right">5.1%</span></div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-[color:var(--line)]">
+            <div class="kpi-label mb-2">Top sitios externos</div>
+            <div class="text-xs space-y-1 text-[color:var(--ink-soft)] font-mono">
+              <div class="flex justify-between"><span>WhatsApp</span><span>47.6%</span></div>
+              <div class="flex justify-between"><span>Instagram</span><span>33.0%</span></div>
+              <div class="flex justify-between"><span>whatsapp.com</span><span>8.7%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 p-6 bg-[color:var(--bg-soft)] border-l-2 border-[color:var(--accent)]">
+        <div class="kpi-label mb-2">Lectura · El inicio con más fuerza</div>
+        <p class="text-sm text-[color:var(--ink)] leading-relaxed">Este bloque fue el que <em class="text-[color:var(--accent)] font-mono not-italic">captó la mayor atención en tiempo real</em>: pico de 32 espectadores simultáneos y un promedio sostenido de 21 personas conectadas. La duración promedio de vista más baja del ciclo (14:03) se explica por el efecto típico de apertura: muchos usuarios entran "a probar" la conexión o a curiosear antes de las ponencias. A favor: el 100% le dio "Me gusta" (vs 94% del canal), el mejor índice de aprobación del período.</p>
+      </div>
+    </div>
+
+    <!-- TRANSMISIÓN 2 -->
+    <div id="t2" class="tab-content p-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div>
+          <div class="kpi-label">Vistas</div>
+          <div class="kpi-mega text-6xl mt-2 text-[color:var(--accent)]">320</div>
+          <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-2">la transmisión con más vistas del ciclo</div>
+        </div>
+        <div>
+          <div class="kpi-label">Tiempo reproducido</div>
+          <div class="kpi-mega text-6xl mt-2 text-[color:var(--accent)]">98<span class="text-2xl text-[color:var(--ink-soft)]"> h</span></div>
+          <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-2">duración prom. vistas · 18:27</div>
+        </div>
+        <div>
+          <div class="kpi-label">Concurrencia máxima</div>
+          <div class="kpi-mega text-6xl mt-2">25</div>
+          <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-2">prom. 10 usuarios · duración 9h35m</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-10">
+        <div>
+          <div class="kpi-label mb-3">Embudo de descubrimiento</div>
+          <div class="space-y-3">
+            <div class="flex justify-between border-b border-[color:var(--line)] pb-2"><span>Impresiones</span><span class="font-mono">1.200</span></div>
+            <div class="flex justify-between border-b border-[color:var(--line)] pb-2"><span>Tasa de clics</span><span class="font-mono">1.6%</span></div>
+            <div class="flex justify-between border-b border-[color:var(--line)] pb-2"><span>Porcentaje promedio reproducido</span><span class="font-mono">9.1%</span></div>
+            <div class="flex justify-between"><span>Retención al min 0:30</span><span class="font-mono text-[color:var(--accent)]">87%</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="kpi-label mb-3">Sitios externos</div>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3"><span class="text-sm w-40">WhatsApp</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--accent)]" style="width: 47.6%"></div></div><span class="font-mono text-xs w-12 text-right">47.6%</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-40">Instagram</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--aterym)]" style="width: 33.0%"></div></div><span class="font-mono text-xs w-12 text-right">33.0%</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-40">whatsapp.com</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--ink-soft)]" style="width: 8.7%"></div></div><span class="font-mono text-xs w-12 text-right">8.7%</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-40">WA Business</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--ink-soft)]" style="width: 2.9%"></div></div><span class="font-mono text-xs w-12 text-right">2.9%</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-40">Google</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--ink-soft)]" style="width: 1.9%"></div></div><span class="font-mono text-xs w-12 text-right">1.9%</span></div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-[color:var(--line)]">
+            <div class="kpi-label mb-2">Búsquedas con "aterym"</div>
+            <div class="text-xs text-[color:var(--ink-soft)] font-mono">10.0% del tráfico por búsqueda · el nombre de marca empieza a posicionarse</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 p-6 bg-[color:var(--bg-soft)] border-l-2 border-[color:var(--accent)]">
+        <div class="kpi-label mb-2">Lectura · El de mayor impacto</div>
+        <p class="text-sm text-[color:var(--ink)] leading-relaxed">Fue el video <em class="text-[color:var(--accent)] font-mono not-italic">más exitoso en volumen total del ciclo</em>: 320 vistas y casi 100 horas de tiempo de reproducción. El dato clave es que los espectadores se quedaron más tiempo que en el bloque inicial (18:27 prom. vs 14:03), lo que indica que el contenido de los bloques intermedios generó interés sostenido. Además, "aterym" empieza a aparecer como término de búsqueda propio: el nombre de marca arranca a posicionarse en YouTube.</p>
+      </div>
+    </div>
+
+    <!-- TRANSMISIÓN 3 -->
+    <div id="t3" class="tab-content p-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div>
+          <div class="kpi-label">Vistas</div>
+          <div class="kpi-mega text-6xl mt-2">177</div>
+          <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-2">audiencia más comprometida del ciclo</div>
+        </div>
+        <div>
+          <div class="kpi-label">Tiempo reproducido</div>
+          <div class="kpi-mega text-6xl mt-2">67<span class="text-2xl text-[color:var(--ink-soft)]"> h</span></div>
+          <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-2 text-[color:var(--accent)]">duración prom. vistas · 22:53 (la más alta)</div>
+        </div>
+        <div>
+          <div class="kpi-label">Concurrencia máxima</div>
+          <div class="kpi-mega text-6xl mt-2">16</div>
+          <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-2">prom. 11 · duración 5h11m</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-10">
+        <div>
+          <div class="kpi-label mb-3">Embudo de descubrimiento</div>
+          <div class="space-y-3">
+            <div class="flex justify-between border-b border-[color:var(--line)] pb-2"><span>Impresiones</span><span class="font-mono">930</span></div>
+            <div class="flex justify-between border-b border-[color:var(--line)] pb-2"><span>Tasa de clics</span><span class="font-mono text-[color:var(--accent)]">3.4%</span></div>
+            <div class="flex justify-between border-b border-[color:var(--line)] pb-2"><span>Tasa de clics (con recomendaciones YT)</span><span class="font-mono">7.0%</span></div>
+            <div class="flex justify-between border-b border-[color:var(--line)] pb-2"><span>Duración prom. desde impresión</span><span class="font-mono">28:18</span></div>
+            <div class="flex justify-between"><span>Retención al min 0:30</span><span class="font-mono text-[color:var(--accent)]">90%</span></div>
+            <div class="flex justify-between"><span>94.4% del tráfico</span><span class="font-mono text-[color:var(--accent)]">→ recomendado por YouTube</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="kpi-label mb-3">Sitios externos</div>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3"><span class="text-sm w-40">WhatsApp</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--accent)]" style="width: 41.1%"></div></div><span class="font-mono text-xs w-12 text-right">41.1%</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-40">Instagram</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--aterym)]" style="width: 17.8%"></div></div><span class="font-mono text-xs w-12 text-right">17.8%</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-40">whatsapp.com</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--ink-soft)]" style="width: 14.4%"></div></div><span class="font-mono text-xs w-12 text-right">14.4%</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-40">Facebook</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--ink-soft)]" style="width: 4.4%"></div></div><span class="font-mono text-xs w-12 text-right">4.4%</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-40">m.whatsapp</span><div class="flex-1 h-2 bg-[color:var(--bg-soft)]"><div class="h-full bg-[color:var(--ink-soft)]" style="width: 3.3%"></div></div><span class="font-mono text-xs w-12 text-right">3.3%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-10 p-6 bg-[color:var(--bg-soft)] border-l-2 border-[color:var(--accent)]">
+        <div class="kpi-label mb-2">Lectura · Fidelización en el Día 2</div>
+        <p class="text-sm text-[color:var(--ink)] leading-relaxed">Aunque tuvo menos vistas totales que la T2, presenta la <em class="text-[color:var(--accent)] font-mono not-italic">duración promedio de vista más alta del ciclo (22:53)</em> y la mejor retención al minuto 0:30 (90% vs 87% del promedio del canal). Esto sugiere que el público que regresó para el segundo día era una audiencia <em class="text-[color:var(--ink)] not-italic">más comprometida y técnica</em>, interesada en profundizar en los temas finales de la jornada. Cuando alguien hace clic, se queda.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- COMPARATIVA -->
+  <div class="mt-16">
+    <span class="pill">04b · Comparativa</span>
+    <h3 class="font-display text-3xl md:text-4xl mt-4 font-light">Las tres miradas, una sola jornada</h3>
+    <p class="text-[color:var(--ink-soft)] mt-2 max-w-2xl">Cada transmisión cuenta una historia distinta del mismo evento.</p>
+
+    <div class="card mt-8 overflow-hidden">
+      <div class="grid grid-cols-12 gap-4 px-6 py-4 kpi-label border-b border-[color:var(--line)] bg-[color:var(--bg-soft)]">
+        <div class="col-span-4">Transmisión</div>
+        <div class="col-span-2 text-right">Vistas</div>
+        <div class="col-span-2 text-right">Tiempo (h)</div>
+        <div class="col-span-2 text-right">Pico</div>
+        <div class="col-span-2 text-right">Duración prom.</div>
+      </div>
+      <div class="grid grid-cols-12 gap-4 px-6 py-5 items-center border-b border-[color:var(--line)] hover:bg-[color:var(--bg-soft)] transition">
+        <div class="col-span-4">
+          <div>Día 1 · Bloque 1</div>
+          <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-1">2:16:11 · 15 MAY</div>
+        </div>
+        <div class="col-span-2 text-right font-mono text-lg">292</div>
+        <div class="col-span-2 text-right font-mono text-lg">~68</div>
+        <div class="col-span-2 text-right font-mono text-lg text-[color:var(--accent)]">32</div>
+        <div class="col-span-2 text-right font-mono text-lg">14:03</div>
+      </div>
+      <div class="grid grid-cols-12 gap-4 px-6 py-5 items-center border-b border-[color:var(--line)] hover:bg-[color:var(--bg-soft)] transition">
+        <div class="col-span-4">
+          <div>Día 1 · Bloques 2, 3 y 4</div>
+          <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-1">9:29:14 · 15 MAY</div>
+        </div>
+        <div class="col-span-2 text-right font-mono text-lg text-[color:var(--accent)]">320</div>
+        <div class="col-span-2 text-right font-mono text-lg text-[color:var(--accent)]">~98</div>
+        <div class="col-span-2 text-right font-mono text-lg">25</div>
+        <div class="col-span-2 text-right font-mono text-lg">18:27</div>
+      </div>
+      <div class="grid grid-cols-12 gap-4 px-6 py-5 items-center hover:bg-[color:var(--bg-soft)] transition">
+        <div class="col-span-4">
+          <div>Día 2 · Bloques 5, 6 y 7</div>
+          <div class="text-xs text-[color:var(--ink-mute)] font-mono mt-1">5:11:04 · 16 MAY</div>
+        </div>
+        <div class="col-span-2 text-right font-mono text-lg">177</div>
+        <div class="col-span-2 text-right font-mono text-lg">~67</div>
+        <div class="col-span-2 text-right font-mono text-lg">16</div>
+        <div class="col-span-2 text-right font-mono text-lg text-[color:var(--accent)]">22:53</div>
+      </div>
+      <div class="grid grid-cols-12 gap-4 px-6 py-5 items-center border-t-2 border-[color:var(--accent)] bg-[color:var(--bg-soft)]">
+        <div class="col-span-4 font-display text-lg">Total acumulado</div>
+        <div class="col-span-2 text-right font-display text-xl">789</div>
+        <div class="col-span-2 text-right font-display text-xl text-[color:var(--accent)]">~233 h</div>
+        <div class="col-span-2 text-right font-mono text-sm text-[color:var(--ink-soft)]">—</div>
+        <div class="col-span-2 text-right font-mono text-sm text-[color:var(--ink-soft)]">—</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+      <div class="card p-5 border-l-2 border-l-[color:var(--accent)]">
+        <div class="kpi-label mb-2">Más concurrencia</div>
+        <div class="font-display text-2xl">Bloque 1</div>
+        <p class="text-xs text-[color:var(--ink-soft)] mt-2">El pico de 32 espectadores en simultáneo lo convierte en el momento de mayor atención en tiempo real del ciclo.</p>
+      </div>
+      <div class="card p-5 border-l-2 border-l-[color:var(--accent)]">
+        <div class="kpi-label mb-2">Más volumen</div>
+        <div class="font-display text-2xl">Bloques 2-3-4</div>
+        <p class="text-xs text-[color:var(--ink-soft)] mt-2">Las casi 100 horas de reproducción y 320 vistas lo posicionan como el corazón cuantitativo de la transmisión.</p>
+      </div>
+      <div class="card p-5 border-l-2 border-l-[color:var(--accent)]">
+        <div class="kpi-label mb-2">Más fidelidad</div>
+        <div class="font-display text-2xl">Bloques 5-6-7</div>
+        <p class="text-xs text-[color:var(--ink-soft)] mt-2">22:53 de duración promedio: la audiencia técnica que volvió el sábado consumió contenido en profundidad.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FORTALEZAS Y OPORTUNIDADES ============ -->
+<section class="relative z-10 max-w-[1400px] mx-auto px-6 md:px-12 pb-24">
+  <div class="mb-12">
+    <span class="pill">05 · Lectura estratégica</span>
+    <h2 class="font-display text-4xl md:text-5xl mt-4 font-light">Fortalezas & Oportunidades</h2>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Fortalezas -->
+    <div>
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-8 h-px bg-[color:var(--green)]"></div>
+        <span class="font-mono text-xs text-[color:var(--green)] tracking-widest uppercase">Fortalezas</span>
+      </div>
+      <div class="space-y-6">
+        <div class="card p-6">
+          <div class="font-display text-2xl mb-2">Crecimiento exponencial documentado</div>
+          <p class="text-sm text-[color:var(--ink-soft)] leading-relaxed">+179% en vistas, +999% en horas reproducidas y +999% en suscriptores. Cuatro de los seis videos top del canal son piezas producidas en esta semana. La Jornada funcionó como evento ancla.</p>
+        </div>
+        <div class="card p-6">
+          <div class="font-display text-2xl mb-2">Estrategia de Shorts validada</div>
+          <p class="text-sm text-[color:var(--ink-soft)] leading-relaxed">Los dos shorts de anuncio (13 may) acumularon 1.239 vistas en 48hs y dispararon el 40.3% del tráfico vía Feed de Shorts. Es el formato que <em>introduce nuevos espectadores</em> al canal.</p>
+        </div>
+        <div class="card p-6">
+          <div class="font-display text-2xl mb-2">Retención excepcional en los vivos</div>
+          <p class="text-sm text-[color:var(--ink-soft)] leading-relaxed">87% al 90% de retención al minuto 0:30 en las tres transmisiones. Cuando un usuario entra al stream, se queda. Duración promedio de vista entre 14 y 22 minutos. Las concurrencias máximas (25-32) son sólidas para un nicho de salud especializado.</p>
+        </div>
+        <div class="card p-6">
+          <div class="font-display text-2xl mb-2">Aprobación unánime del contenido</div>
+          <p class="text-sm text-[color:var(--ink-soft)] leading-relaxed">100% de "me gusta" en las tres transmisiones (vs 94% promedio del canal). Audiencia mayoritariamente femenina (61.8%) y adulta-mayor (32.6% son +65 años), perfectamente alineada con el público objetivo de un centro de nefrología.</p>
+        </div>
+        <div class="card p-6">
+          <div class="font-display text-2xl mb-2">Ecosistema de distribución sólido</div>
+          <p class="text-sm text-[color:var(--ink-soft)] leading-relaxed">WhatsApp e Instagram aportan el 74% del tráfico externo. La marca circula orgánicamente entre la comunidad propia antes de escalar a recomendaciones algorítmicas (30.8% del descubrimiento es por recomendación de YouTube).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Oportunidades -->
+    <div>
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-8 h-px bg-[color:var(--accent)]"></div>
+        <span class="font-mono text-xs text-[color:var(--accent)] tracking-widest uppercase">Oportunidades</span>
+      </div>
+      <div class="space-y-6">
+        <div class="card p-6">
+          <div class="font-display text-2xl mb-2">Editar bloques en piezas breves</div>
+          <p class="text-sm text-[color:var(--ink-soft)] leading-relaxed">Las transmisiones de 5 y 9 horas son tesoros de contenido pero exigen mucho del espectador. Editar fragmentos de 3-10 min por ponencia (con título, expositor y tema) puede multiplicar las vistas y posicionarse en búsquedas específicas como "diálisis peritoneal", "calidad ITAES", etc.</p>
+        </div>
+        <div class="card p-6">
+          <div class="font-display text-2xl mb-2">Capitalizar el 32% de usuarios de Smart TV</div>
+          <p class="text-sm text-[color:var(--ink-soft)] leading-relaxed">El 12% de las horas se reproduce en TV. Optimizar miniaturas con texto grande y armar playlists temáticas mejora la experiencia para este segmento (mayormente +65 años, perfil clave de Aterym).</p>
+        </div>
+        <div class="card p-6">
+          <div class="font-display text-2xl mb-2">Reforzar pantallas finales y CTA</div>
+          <p class="text-sm text-[color:var(--ink-soft)] leading-relaxed">La tasa de clics en pantallas finales es del 0% en los vivos (vs 2.9% promedio del canal). Es una oportunidad inmediata: agregar tarjetas de fin con próximos videos, suscripción y enlace al sitio.</p>
+        </div>
+        <div class="card p-6">
+          <div class="font-display text-2xl mb-2">SEO de marca: "aterym" empieza a buscarse</div>
+          <p class="text-sm text-[color:var(--ink-soft)] leading-relaxed">10% del tráfico por búsqueda en la T2 corresponde al término "aterym". Es momento de optimizar títulos, descripciones y hashtags consistentes en todos los videos para consolidar el posicionamiento.</p>
+        </div>
+        <div class="card p-6">
+          <div class="font-display text-2xl mb-2">Aprovechar el post-evento</div>
+          <p class="text-sm text-[color:var(--ink-soft)] leading-relaxed">El pico de suscripciones fue el 15 may (+23). Esta audiencia recién captada espera más contenido. Calendarizar 3-4 piezas en los próximos 14 días (entrevistas a expositores, recap, conclusiones de la ITAES) consolida la curva de crecimiento.</p>
+        </div>
+        <div class="card p-6">
+          <div class="font-display text-2xl mb-2">Crear playlist permanente de la Jornada</div>
+          <p class="text-sm text-[color:var(--ink-soft)] leading-relaxed">Agrupar los tres días en una playlist con orden cronológico y descripción institucional. Mejora la duración de sesión, el SEO interno y posiciona a Aterym como referente del tema "Calidad en Diálisis" en YouTube.</p>
+        </div>
+        <div class="card p-6">
+          <div class="font-display text-2xl mb-2">Agregar capítulos en la descripción</div>
+          <p class="text-sm text-[color:var(--ink-soft)] leading-relaxed">Los videos de varias horas se benefician muchísimo de la función nativa de <em>Capítulos</em>: permite saltar directamente a un bloque específico ("Calidad en Hemodiálisis", "Preguntas y respuestas", el cierre de la ITAES). Mejora la experiencia, multiplica las vistas recurrentes y el algoritmo lo valora positivamente.</p>
+        </div>
+        <div class="card p-6">
+          <div class="font-display text-2xl mb-2">Placa de pre-stream con cuenta regresiva</div>
+          <p class="text-sm text-[color:var(--ink-soft)] leading-relaxed">Los tres videos muestran una caída marcada en los primeros 30 segundos (efecto natural de las personas que entran "a probar"). Una placa informativa con cuenta regresiva, música institucional y la programación del día puede estabilizar a la audiencia antes de que empiecen las ponencias, mejorando la retención global.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONCLUSIÓN ============ -->
+<section class="relative z-10 max-w-[1400px] mx-auto px-6 md:px-12 pb-24">
+  <div class="card card-glow p-12 md:p-16 text-center">
+    <span class="pill mb-8 inline-block">Conclusión</span>
+    <h2 class="font-display text-3xl md:text-5xl font-light max-w-4xl mx-auto leading-tight">
+      La 2da Jornada fue mucho más que un evento presencial:
+      <em class="text-[color:var(--accent)] font-normal">se convirtió en el primer activo digital de alcance nacional del canal.</em>
+    </h2>
+    <p class="text-[color:var(--ink-soft)] mt-8 max-w-2xl mx-auto leading-relaxed">
+      En siete días, Aterym Alta Gracia pasó de un canal con tráfico residual a uno con casi 3.500 vistas, 249 horas reproducidas, 36 nuevos suscriptores y un público mensual de 3.000 personas. La oportunidad ahora es sostener el ritmo: <span class="text-[color:var(--ink)]">edición, calendarización y SEO</span> son los tres ejes para no perder la curva.
+    </p>
+    <div class="accent-line w-32 mx-auto mt-12"></div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="relative z-10 border-t border-[color:var(--line)] py-10 mt-8">
+  <div class="max-w-[1400px] mx-auto px-6 md:px-12 flex items-center justify-between flex-wrap gap-4 text-xs text-[color:var(--ink-mute)] font-mono">
+    <div>ATERYM ALTA GRACIA · NEFROLOGÍA Y HEMODIÁLISIS</div>
+    <div>Informe elaborado por el área de Comunicación · MAY 2026</div>
+  </div>
+</footer>
+
+<script>
+// Chart defaults
+Chart.defaults.color = '#a8a39a';
+Chart.defaults.borderColor = '#2a2824';
+Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
+Chart.defaults.font.size = 11;
+
+// =================== WEEK CHART ===================
+const weekCtx = document.getElementById('weekChart').getContext('2d');
+const weekGradient = weekCtx.createLinearGradient(0, 0, 0, 360);
+weekGradient.addColorStop(0, 'rgba(212,160,23,0.4)');
+weekGradient.addColorStop(1, 'rgba(212,160,23,0)');
+new Chart(weekCtx, {
+  type: 'line',
+  data: {
+    labels: ['10 MAY', '11 MAY', '12 MAY', '13 MAY', '14 MAY', '15 MAY', '16 MAY'],
+    datasets: [{
+      label: 'Vistas',
+      data: [50, 60, 80, 1800, 200, 700, 500],
+      borderColor: '#d4a017',
+      backgroundColor: weekGradient,
+      borderWidth: 2,
+      fill: true,
+      tension: 0.35,
+      pointBackgroundColor: '#d4a017',
+      pointBorderColor: '#0a0a0a',
+      pointBorderWidth: 2,
+      pointRadius: 5,
+      pointHoverRadius: 7
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#0a0a0a',
+        borderColor: '#d4a017',
+        borderWidth: 1,
+        padding: 12,
+        titleFont: { family: "'IBM Plex Mono', monospace", size: 10 },
+        bodyFont: { family: "'Fraunces', serif", size: 18 },
+        callbacks: { label: ctx => ctx.parsed.y + ' vistas' }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { family: "'IBM Plex Mono', monospace", size: 10 } } },
+      y: { grid: { color: '#1f1d1a' }, ticks: { font: { family: "'IBM Plex Mono', monospace", size: 10 } } }
+    }
+  }
+});
+
+// =================== TRAFFIC CHART ===================
+new Chart(document.getElementById('trafficChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Feed Shorts', 'Búsqueda YT', 'Externas', 'Canales', 'Exploración', 'Otras'],
+    datasets: [{
+      data: [40.3, 34.0, 11.8, 3.8, 3.4, 6.7],
+      backgroundColor: ['#d4a017', '#00a8e1', '#8a6b10', '#6b6760', '#3d3a35', '#2a2824'],
+      borderColor: '#181818',
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: { label: ctx => ctx.label + ': ' + ctx.parsed + '%' }
+      }
+    }
+  }
+});
+
+// =================== DEVICE CHART ===================
+new Chart(document.getElementById('deviceChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Celular', 'Computadora', 'TV', 'Tablet'],
+    datasets: [{
+      data: [57.1, 30.8, 12.0, 0.1],
+      backgroundColor: ['#d4a017', '#00a8e1', '#8a6b10', '#3d3a35'],
+      borderColor: '#181818',
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.label + ': ' + ctx.parsed + '%' } }
+    }
+  }
+});
+
+// =================== AGE CHART ===================
+new Chart(document.getElementById('ageChart'), {
+  type: 'bar',
+  data: {
+    labels: ['25-34', '35-44', '45-54', '55-64', '65+'],
+    datasets: [{
+      data: [10.8, 23.1, 17.4, 16.1, 32.6],
+      backgroundColor: ['#3d3a35', '#8a6b10', '#a8821a', '#bb9118', '#d4a017'],
+      borderRadius: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.parsed.y + '% de vistas' } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { family: "'IBM Plex Mono', monospace", size: 10 } } },
+      y: { grid: { color: '#1f1d1a' }, ticks: { font: { family: "'IBM Plex Mono', monospace", size: 10 }, callback: v => v + '%' } }
+    }
+  }
+});
+
+// =================== TABS ===================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
